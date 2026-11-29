@@ -4,19 +4,23 @@
 </style></head><body>
 <header><h1>Arabic study notebook</h1><label>Learner <input id="who" maxlength="48" placeholder="Your study name" autocomplete="off"> <button id="use">Use name</button></label></header>
 <nav aria-label="Course"><button data-view="study">Lessons</button><button data-view="history">Revisit mistakes</button><button data-view="homework">Upcoming homework</button><button data-view="classroom">Class notebook</button></nav><div id="notice" role="status"></div><main>
-<section id="study"><div class="row"><label>Lesson <select id="lesson"></select></label><button id="pack">Download all five lessons in one HTML</button></div><p id="loading" role="status"></p><iframe id="frame" title="Interactive Arabic lesson"></iframe></section>
+<section id="study"><div class="row"><label>Lesson <select id="lesson"></select></label><button id="packCurrent">Download current lesson</button><button id="pack">Download all lessons</button></div><p id="loading" role="status"></p><iframe id="frame" title="Interactive Arabic lesson"></iframe></section>
 <section id="history" hidden><h2>Revisit mistakes</h2><div class="row"><label>Learner <select id="person"></select></label><label>History <select id="mode"><option value="missed">Questions with mistakes</option><option value="all">All attempts</option></select></label></div><div id="records"></div></section>
 <section id="homework" hidden><h2>Upcoming homework</h2><article><h3>Weekly Arabic lesson</h3><p>Wednesday at 5:30 PM in Vancouver · Thursday at 8:30 AM in Hong Kong.</p><button id="weekly" class="primary">Remind me two days before each lesson</button><p>Save the recurring event in your calendar once. Check its alert is set to two days before and calendar notifications are enabled. The reminder falls on Monday at 5:30 PM in Vancouver or Tuesday at 8:30 AM in Hong Kong.</p></article><article><small>LESSON 10 · IMAM YAMA</small><h3>Write ten original Arabic sentences</h3><p>Write five nominal sentences <span lang="ar">جُمَل اِسْمِيَّة</span> <i>(jumal ismiyya)</i> and five verbal sentences <span lang="ar">جُمَل فِعْلِيَّة</span> <i>(jumal fiʿliyya)</i>. Use your own textbook, Al-Kitāb al-Asāsī, and compose the sentences yourself. Imam Yama asks students to avoid internet examples.</p><p><button id="listen">Play the assignment · 30:04</button></p><audio id="audio" controls hidden></audio><p>No calendar deadline was stated in this instruction. Choose when you want to work on it.</p><label>Remind me at <input id="when" type="datetime-local"></label> <button id="alarm">Add calendar reminder</button><small> Open the downloaded event in your calendar and save it with its alert.</small></article><article><h3>Your homework pages</h3><p>Type or write with an Apple Pencil or your finger. Each page saves on this browser under your study name.</p><label>Page <select id="page"></select></label><textarea id="draft" rows="2" dir="auto" aria-label="Typed sentence"></textarea><canvas id="pad" width="1200" height="300" aria-label="Handwrite your sentence"></canvas><button id="undo">Undo last stroke</button> <button id="print">Print or save all homework pages</button></article></section>
 <section id="classroom" hidden><h2>Class notebook</h2><article><h3>Join your class</h3><p>Use the same private class code on each device. The teacher creates one code and sends it directly to classmates. Anyone with it can read the class attempts.</p><label>Class code <input id="code" type="password" autocomplete="off"></label> <button id="join">Join class</button> <button id="create">Create a class code</button><p id="membership"></p><button id="copyCode">Copy class invitation code</button></article><article><h3>Share and retrieve attempts</h3><p>Refresh the notebook to read classmates’ entries. To share your own, prepare the next batch, then paste it as a comment on GitHub. The comment shows your GitHub username publicly. Your study name and answers are encrypted with the class code. Homework drafts stay on this device.</p><div class="row"><button id="refresh">Refresh class attempts</button><button id="share">Prepare my attempts</button><a class="link" href="https://github.com/RakibAlMahdi/ArabicBTY1/issues/1" target="_blank" rel="noopener">Open GitHub notebook ↗</a></div><textarea id="packet" readonly hidden aria-label="Encrypted entry to paste on GitHub"></textarea><div id="sync" role="status"></div></article></section>
 </main><!--COURSE_PAYLOAD--><script>
 const $=id=>document.getElementById(id);
 const files={6:'Lesson_Six_Chapter_Audio.html',7:'Lesson_Seven_Offline.html',8:'Lesson_Eight_Video_Study.html',9:'Lesson_Nine_Video_Study.html',10:'Lesson_Ten_Video_Study.html'};
-const shell=$('source6')?null:'<!doctype html>'+document.documentElement.outerHTML;
+// Capture the clean interface before learner data or lesson media is rendered.
+const bundledLessons=Object.keys(files).filter(id=>$('source'+id));
+const shellStart='<!doctype html><html lang="en">'+document.head.outerHTML+'<body>'+
+ Array.from(document.body.children).filter(el=>el.tagName!=='SCRIPT').map(el=>el.outerHTML).join('');
+const shellEnd=document.currentScript.outerHTML+'</body></html>';
 function get(k){try{return localStorage.getItem('bty.'+k)}catch{return null}}
 function put(k,v){try{localStorage.setItem('bty.'+k,v);return true}catch{$('notice').textContent='Browser storage is full or unavailable. Keep this page open and export your work.';return false}}
 function note(t){$('notice').textContent=t}
 const uid=()=>crypto.randomUUID(), option=(v,t)=>new Option(t,v);
-let learner=get('name')||'', n=Number(new URLSearchParams(location.search).get('lesson'))||6, epoch=0;
+let learner=get('name')||'', n=Number(new URLSearchParams(location.search).get('lesson'))||Number(bundledLessons[0])||6, epoch=0;
 if(!files[n])n=6;
 $('who').value=learner;
 for(const id of Object.keys(files))$('lesson').add(option(id,id));
@@ -27,7 +31,7 @@ async function source(i){
  const inline=$('source'+i);
  let s;
  if(inline){const bin=Uint8Array.from(atob(inline.textContent),c=>c.charCodeAt(0));s=await new Response(new Blob([bin]).stream().pipeThrough(new DecompressionStream('gzip'))).text()}
- else{const res=await fetch(files[i]);if(!res.ok)throw Error('Lesson download failed. Please retry.');s=await res.text()}
+ else{const res=await fetch(location.protocol==='file:'?new URL(files[i],'https://rakibalmahdi.github.io/ArabicBTY1/'):files[i]);if(!res.ok)throw Error('Lesson download failed. Please retry.');s=await res.text()}
  if(!s.includes('</html>')&&!s.includes('</body>'))throw Error('Incomplete lesson download.');
  cacheNumber=i;cacheText=s;return s
 }
@@ -113,6 +117,28 @@ async function refreshClass(){
 }
 $('refresh').onclick=()=>refreshClass().catch(e=>note(e.message));
 $('share').onclick=async()=>{try{if(!learner)throw Error('Set your study name before sharing.');await refreshClass();const known=new Set(remote.map(e=>e.id));let batch=[],size=0;for(const e of events().filter(e=>e.name===learner&&!known.has(e.id)).sort((a,b)=>a.time-b.time)){const len=new TextEncoder().encode(JSON.stringify(e)).length+1;if(size+len>42000)break;batch.push(e);size+=len}if(!batch.length){$('packet').hidden=true;return note('No new named attempts to share.')}const iv=crypto.getRandomValues(new Uint8Array(12));const data=await crypto.subtle.encrypt({name:'AES-GCM',iv},await classKey(),new TextEncoder().encode(JSON.stringify(batch)));const msg=marker+b64(iv)+'.'+b64(new Uint8Array(data));$('packet').hidden=false;$('packet').value=msg;$('packet').select();let copied=false;try{await navigator.clipboard.writeText(msg);copied=true}catch{}$('sync').textContent=(copied?'Copied ':'Select and copy the entry for ')+batch.length+' attempts. Open GitHub notebook, paste the entry and post your comment. Refresh here afterward.'}catch(e){note(e.message)}};
-$('pack').onclick=async()=>{const b=$('pack');if(!shell){note('You are using the complete offline HTML. Keep this file for future study.');return}b.disabled=true;try{const blocks=[];for(const i of Object.keys(files)){b.textContent='Packing lesson '+i+'…';const d=$('source'+i);if(d)continue;const s=await source(+i),gz=await new Response(new Blob([s]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer();blocks.push('<script type="application/octet-stream" id="source'+i+'">'+b64(new Uint8Array(gz))+'<\/script>')}download(new Blob([shell.replace('<!--COURSE_PAYLOAD-->',()=>blocks.join(''))],{type:'text/html'}),'Arabic-Study-Notebook.html')}catch(e){note('Download failed. '+e.message)}finally{b.disabled=false;b.textContent='Download all five lessons in one HTML'}};
+async function saveLessons(ids,filename){
+ const currentButton=$('packCurrent'),allButton=$('pack');
+ currentButton.disabled=allButton.disabled=true;
+ try{
+  const parts=[shellStart];
+  for(const id of ids){
+   note('Preparing lesson '+id+' for download…');
+   let payload=$('source'+id)?.textContent;
+   if(!payload){
+    const lessonHtml=await source(Number(id));
+    const stream=new Blob([lessonHtml]).stream().pipeThrough(new CompressionStream('gzip'));
+    payload=b64(new Uint8Array(await new Response(stream).arrayBuffer()));
+   }
+   parts.push('<script type="application/octet-stream" id="source'+id+'">',payload,'<\/script>');
+  }
+  parts.push(shellEnd);
+  download(new Blob(parts,{type:'text/html;charset=utf-8'}),filename);
+  note('Download ready · '+filename);
+ }catch(error){note('Could not prepare the download. '+error.message)}
+ finally{currentButton.disabled=allButton.disabled=false}
+}
+$('packCurrent').onclick=()=>saveLessons([n],'Arabic-Lesson-'+n+'.html');
+$('pack').onclick=()=>saveLessons(Object.keys(files),'Arabic-Study-Notebook.html');
 window.addEventListener('storage',render);member();document.querySelector('nav button').click();loadLesson();
 </script></body></html>
