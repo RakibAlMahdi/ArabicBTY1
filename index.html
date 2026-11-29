@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Arabic study notebook · Lessons 6–10</title>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Arabic study notebook · Lessons 1–10</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f6f3e9;color:#163d37;font:16px/1.5 system-ui,sans-serif}header,main,nav{padding:14px clamp(14px,4vw,64px)}header{background:#183f38;color:#fffaf0;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}h1,h2{font-family:Georgia,serif;line-height:1.12}h1{margin:0;font-size:clamp(23px,4vw,38px)}h2{font-size:30px}button,select,input,textarea,.link{font:inherit;padding:9px 13px;border:1px solid #a4b5a7;border-radius:7px;background:#fffdf6;color:#173d34}button,.link{cursor:pointer}button[aria-current=true],button.primary{background:#185746;color:white}nav,.row{display:flex;flex-wrap:wrap;align-items:center;gap:8px}nav{border-bottom:1px solid #c7ccbe}section[hidden],[hidden]{display:none!important}article{background:#fffdf7;border:1px solid #d4d5c5;border-radius:12px;padding:clamp(14px,3vw,28px);margin:12px 0;max-width:960px}iframe{width:100%;height:78vh;border:1px solid #ccd0c2;border-radius:8px;background:#fff}small,.muted{color:#50665e}textarea{display:block;width:100%;margin:8px 0}canvas{width:100%;aspect-ratio:4/1;touch-action:none;background:repeating-linear-gradient(#fffdf7 0 31px,#d5dfd2 32px);border:1px solid #b6c4b6;border-radius:6px}label{display:inline-block}input{max-width:100%}#notice:empty{display:none}#notice{padding:8px 4vw;background:#fbebc9}summary{cursor:pointer;font-weight:650}dl{display:grid;grid-template-columns:max-content 1fr;gap:6px 16px}dd{margin:0;overflow-wrap:anywhere}blockquote{margin:8px 0;font-size:1.14em}a{color:#175e4b}button:focus-visible,a:focus-visible{outline:3px solid #bc813d}#book{padding:0}.entry{border-left:4px solid #bb8d50}input[type=password]{width:min(90vw,430px)}
 </style></head><body>
@@ -10,7 +10,7 @@
 <section id="classroom" hidden><h2>Class notebook</h2><article><h3>Join your class</h3><p>Use the same private class code on each device. The teacher creates one code and sends it directly to classmates. Anyone with it can read the class attempts.</p><label>Class code <input id="code" type="password" autocomplete="off"></label> <button id="join">Join class</button> <button id="create">Create a class code</button><p id="membership"></p><button id="copyCode">Copy class invitation code</button></article><article><h3>Share and retrieve attempts</h3><p>Refresh the notebook to read classmates’ entries. To share your own, prepare the next batch, then paste it as a comment on GitHub. The comment shows your GitHub username publicly. Your study name and answers are encrypted with the class code. Homework drafts stay on this device.</p><div class="row"><button id="refresh">Refresh class attempts</button><button id="share">Prepare my attempts</button><a class="link" href="https://github.com/RakibAlMahdi/ArabicBTY1/issues/1" target="_blank" rel="noopener">Open GitHub notebook ↗</a></div><textarea id="packet" readonly hidden aria-label="Encrypted entry to paste on GitHub"></textarea><div id="sync" role="status"></div></article></section>
 </main><!--COURSE_PAYLOAD--><script>
 const $=id=>document.getElementById(id);
-const files={6:'Lesson_Six_Chapter_Audio.html',7:'Lesson_Seven_Offline.html',8:'Lesson_Eight_Video_Study.html',9:'Lesson_Nine_Video_Study.html',10:'Lesson_Ten_Video_Study.html'};
+const files={1:'Lesson_1_Study.html',2:'Lesson_2_Study.html',3:'Lesson_3_Study.html',4:'Lesson_4_Study.html',5:'Lesson_5_Study.html',6:'Lesson_Six_Chapter_Audio.html',7:'Lesson_Seven_Offline.html',8:'Lesson_Eight_Video_Study.html',9:'Lesson_Nine_Video_Study.html',10:'Lesson_Ten_Video_Study.html'};
 // Capture the clean interface before learner data or lesson media is rendered.
 const bundledLessons=Object.keys(files).filter(id=>$('source'+id));
 const shellStart='<!doctype html><html lang="en">'+document.head.outerHTML+'<body>'+
@@ -20,8 +20,8 @@ function get(k){try{return localStorage.getItem('bty.'+k)}catch{return null}}
 function put(k,v){try{localStorage.setItem('bty.'+k,v);return true}catch{$('notice').textContent='Browser storage is full or unavailable. Keep this page open and export your work.';return false}}
 function note(t){$('notice').textContent=t}
 const uid=()=>crypto.randomUUID(), option=(v,t)=>new Option(t,v);
-let learner=get('name')||'', n=Number(new URLSearchParams(location.search).get('lesson'))||Number(bundledLessons[0])||6, epoch=0;
-if(!files[n])n=6;
+let learner=get('name')||'', n=Number(new URLSearchParams(location.search).get('lesson'))||Number(bundledLessons[0])||1, epoch=0;
+if(!files[n])n=1;
 $('who').value=learner;
 for(const id of Object.keys(files))$('lesson').add(option(id,id));
 $('lesson').value=n;
