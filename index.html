@@ -1,0 +1,117 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Arabic study notebook · Lessons 6–10</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f6f3e9;color:#163d37;font:16px/1.5 system-ui,sans-serif}header,main,nav{padding:14px clamp(14px,4vw,64px)}header{background:#183f38;color:#fffaf0;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}h1,h2{font-family:Georgia,serif;line-height:1.12}h1{margin:0;font-size:clamp(23px,4vw,38px)}h2{font-size:30px}button,select,input,textarea,.link{font:inherit;padding:9px 13px;border:1px solid #a4b5a7;border-radius:7px;background:#fffdf6;color:#173d34}button,.link{cursor:pointer}button[aria-current=true],button.primary{background:#185746;color:white}nav,.row{display:flex;flex-wrap:wrap;align-items:center;gap:8px}nav{border-bottom:1px solid #c7ccbe}section[hidden],[hidden]{display:none!important}article{background:#fffdf7;border:1px solid #d4d5c5;border-radius:12px;padding:clamp(14px,3vw,28px);margin:12px 0;max-width:960px}iframe{width:100%;height:78vh;border:1px solid #ccd0c2;border-radius:8px;background:#fff}small,.muted{color:#50665e}textarea{display:block;width:100%;margin:8px 0}canvas{width:100%;aspect-ratio:4/1;touch-action:none;background:repeating-linear-gradient(#fffdf7 0 31px,#d5dfd2 32px);border:1px solid #b6c4b6;border-radius:6px}label{display:inline-block}input{max-width:100%}#notice:empty{display:none}#notice{padding:8px 4vw;background:#fbebc9}summary{cursor:pointer;font-weight:650}dl{display:grid;grid-template-columns:max-content 1fr;gap:6px 16px}dd{margin:0;overflow-wrap:anywhere}blockquote{margin:8px 0;font-size:1.14em}a{color:#175e4b}button:focus-visible,a:focus-visible{outline:3px solid #bc813d}#book{padding:0}.entry{border-left:4px solid #bb8d50}input[type=password]{width:min(90vw,430px)}
+</style></head><body>
+<header><h1>Arabic study notebook</h1><label>Learner <input id="who" maxlength="48" placeholder="Your study name" autocomplete="off"> <button id="use">Use name</button></label></header>
+<nav aria-label="Course"><button data-view="study">Lessons</button><button data-view="history">Revisit mistakes</button><button data-view="homework">Upcoming homework</button><button data-view="classroom">Class notebook</button></nav><div id="notice" role="status"></div><main>
+<section id="study"><div class="row"><label>Lesson <select id="lesson"></select></label><button id="pack">Download all five lessons in one HTML</button></div><p id="loading" role="status"></p><iframe id="frame" title="Interactive Arabic lesson"></iframe></section>
+<section id="history" hidden><h2>Revisit mistakes</h2><div class="row"><label>Learner <select id="person"></select></label><label>History <select id="mode"><option value="missed">Questions with mistakes</option><option value="all">All attempts</option></select></label></div><div id="records"></div></section>
+<section id="homework" hidden><h2>Upcoming homework</h2><article><small>LESSON 10 · IMAM YAMA</small><h3>Write ten original Arabic sentences</h3><p>Write five nominal sentences <span lang="ar">جُمَل اِسْمِيَّة</span> <i>(jumal ismiyya)</i> and five verbal sentences <span lang="ar">جُمَل فِعْلِيَّة</span> <i>(jumal fiʿliyya)</i>. Use your own textbook, Al-Kitāb al-Asāsī, and compose the sentences yourself. Imam Yama asks students to avoid internet examples.</p><p><button id="listen">Play the assignment · 30:04</button></p><audio id="audio" controls hidden></audio><p>No calendar deadline was stated in this instruction. Choose when you want to work on it.</p><label>Remind me at <input id="when" type="datetime-local"></label> <button id="alarm">Add calendar reminder</button><small> Open the downloaded event in your calendar and save it with its alert.</small></article><article><h3>Your homework pages</h3><p>Type or write with an Apple Pencil or your finger. Each page saves on this browser under your study name.</p><label>Page <select id="page"></select></label><textarea id="draft" rows="2" dir="auto" aria-label="Typed sentence"></textarea><canvas id="pad" width="1200" height="300" aria-label="Handwrite your sentence"></canvas><button id="undo">Undo last stroke</button> <button id="print">Print or save all homework pages</button></article></section>
+<section id="classroom" hidden><h2>Class notebook</h2><article><h3>Join your class</h3><p>Use the same private class code on each device. The teacher creates one code and sends it directly to classmates. Anyone with it can read the class attempts.</p><label>Class code <input id="code" type="password" autocomplete="off"></label> <button id="join">Join class</button> <button id="create">Create a class code</button><p id="membership"></p><button id="copyCode">Copy class invitation code</button></article><article><h3>Share and retrieve attempts</h3><p>Refresh the notebook to read classmates’ entries. To share your own, prepare the next batch, then paste it as a comment on GitHub. The comment shows your GitHub username publicly. Your study name and answers are encrypted with the class code. Homework drafts stay on this device.</p><div class="row"><button id="refresh">Refresh class attempts</button><button id="share">Prepare my attempts</button><a class="link" href="https://github.com/RakibAlMahdi/ArabicBTY1/issues/1" target="_blank" rel="noopener">Open GitHub notebook ↗</a></div><textarea id="packet" readonly hidden aria-label="Encrypted entry to paste on GitHub"></textarea><div id="sync" role="status"></div></article></section>
+</main><!--COURSE_PAYLOAD--><script>
+const $=id=>document.getElementById(id);
+const files={6:'Lesson_Six_Chapter_Audio.html',7:'Lesson_Seven_Offline.html',8:'Lesson_Eight_Video_Study.html',9:'Lesson_Nine_Video_Study.html',10:'Lesson_Ten_Video_Study.html'};
+const shell=$('source6')?null:'<!doctype html>'+document.documentElement.outerHTML;
+function get(k){try{return localStorage.getItem('bty.'+k)}catch{return null}}
+function put(k,v){try{localStorage.setItem('bty.'+k,v);return true}catch{$('notice').textContent='Browser storage is full or unavailable. Keep this page open and export your work.';return false}}
+function note(t){$('notice').textContent=t}
+const uid=()=>crypto.randomUUID(), option=(v,t)=>new Option(t,v);
+let learner=get('name')||'', n=Number(new URLSearchParams(location.search).get('lesson'))||6, epoch=0;
+if(!files[n])n=6;
+$('who').value=learner;
+for(const id of Object.keys(files))$('lesson').add(option(id,id));
+$('lesson').value=n;
+let cacheNumber,cacheText;
+async function source(i){
+ if(i===cacheNumber)return cacheText;
+ const inline=$('source'+i);
+ let s;
+ if(inline){const bin=Uint8Array.from(atob(inline.textContent),c=>c.charCodeAt(0));s=await new Response(new Blob([bin]).stream().pipeThrough(new DecompressionStream('gzip'))).text()}
+ else{const res=await fetch(files[i]);if(!res.ok)throw Error('Lesson download failed. Please retry.');s=await res.text()}
+ if(!s.includes('</html>')&&!s.includes('</body>'))throw Error('Incomplete lesson download.');
+ cacheNumber=i;cacheText=s;return s
+}
+function instrument(s,i,name){
+ const prefix=JSON.stringify('bty.lesson.'+encodeURIComponent(name||'Guest')+'.');
+ const hooks=[
+ ['let ok=opt===k;score','let ok=opt===k;logAttempt("Retrieval",round[ix],p,opt,k,ok);score'],
+ ['const q=queue[pos];if(correct(q,v))','const q=queue[pos];logAttempt(q.group,q.id,q.prompt,v,q.key,correct(q,v));if(correct(q,v))'],
+ ['if(label!==labels[step])','logAttempt("Sentence analysis",i+"-"+step,row.at(-1)+" · "+tokens[step],label,labels[step],label===labels[step]);if(label!==labels[step])'],
+ ["fields.forEach((v,i)=>{$('r'+i).textContent=norm","fields.forEach((v,i)=>{const field=$('v'+i);if(field.value.trim() && field.dataset.graded!==field.value){logAttempt('Arrival card',i,v[0]+' · '+v[2],field.value,v[3],norm(field.value)===norm(v[3]));field.dataset.graded=field.value} $('r'+i).textContent=norm"]
+ ];
+ for(const [a,b] of hooks)s=s.replace(a,b);
+ s=s.replaceAll('localStorage.getItem(','localStorage.getItem('+prefix+'+').replaceAll('localStorage.setItem(','localStorage.setItem('+prefix+'+');
+ return s.replace('<head>','<head><script>function logAttempt(...args){parent.captureAttempt(window,'+i+',...args)}<\/script>')
+}
+let loadedLearner='';
+async function loadLesson(){
+ const job=++epoch,i=n,owner=learner; $('loading').textContent='Loading lesson '+i+'…';$('frame').hidden=true;
+ try{const s=await source(i);if(job!==epoch)return;loadedLearner=owner;$('frame').srcdoc=instrument(s,i,owner);$('frame').onload=()=>{if(job===epoch){$('loading').textContent='';$('frame').hidden=false}}}
+ catch(e){if(job===epoch)$('loading').textContent=e.message+' Select the lesson again to retry.'}
+}
+$('lesson').onchange=()=>{n=+$('lesson').value;loadLesson()};
+$('use').onclick=()=>{let v=$('who').value.trim();if(!v){note('Enter your study name.');return}learner=v;put('name',v);loadLesson();restorePage();render();note('Studying as '+v+'.')};
+const mem=new Map();
+function saveEvent(e){mem.set(e.id,e);put('event.'+e.id,JSON.stringify(e))}
+function events(){const map=new Map(mem);try{for(let i=0;i<localStorage.length;i++){let k=localStorage.key(i);if(k?.startsWith('bty.event.')){let e=JSON.parse(localStorage.getItem(k));map.set(e.id,e)}}}catch{}return [...map.values()]}
+function captureAttempt(win,lesson,group,q,p,a,key,ok){
+ if(win!== $('frame').contentWindow||lesson!==n)return;
+ const e={id:uid(),name:loadedLearner||'Guest',lesson,group:String(group),q:String(q),prompt:String(p),answer:String(a),model:String(key),ok:!!ok,time:Date.now()};
+ saveEvent(e);if(!loadedLearner)note('Saved as Guest on this browser. Enter your name above to record future attempts under it.')
+}
+function elem(tag,t){const el=document.createElement(tag);el.textContent=t;return el}
+let remote=[],classCode=get('class')||'';
+function render(){
+ const map=new Map(events().map(e=>[e.id,e]));for(const e of remote)map.set(e.id,e);
+ const all=[...map.values()].sort((a,b)=>a.time-b.time||a.id.localeCompare(b.id));
+ const pick=$('person').value||'*',names=[...new Set(all.map(e=>e.name))].sort();
+ $('person').replaceChildren(option('*','All learners'),...names.map(v=>option(v,v)));$('person').value=names.includes(pick)?pick:'*';
+ const groups=new Map();
+ for(const e of all){if($('person').value!=='*' && $('person').value!==e.name)continue;
+ const id=JSON.stringify([e.name,e.lesson,e.group,e.q]);if(!groups.has(id))groups.set(id,[]);groups.get(id).push(e)}
+ const out=$('records');out.replaceChildren();for(const arr of [...groups.values()].sort((a,b)=>b.at(-1).time-a.at(-1).time)){
+ if($('mode').value==='missed'&&arr.every(e=>e.ok))continue;
+ let e=arr[0],card=elem('article','');card.className='entry';card.append(elem('small',e.name+' · Lesson '+e.lesson+' · '+e.group),elem('h3',e.prompt));
+ arr.forEach((e,i)=>{const d=elem('details','');d.open=!e.ok;d.append(elem('summary','Attempt '+(i+1)+' · '+(e.ok?'Correct':'Mistake')+' · '+new Date(e.time).toLocaleString()));const dl=elem('dl','');for(const [label,value] of [['Submitted',e.answer],['Correct answer',e.model]])dl.append(elem('dt',label),elem('dd',value));d.append(dl);card.append(d)});out.append(card)}
+ if(!out.childElementCount)out.append(elem('p',$('mode').value==='missed'?'No mistakes recorded for this selection.':'No attempts recorded for this selection.'))
+}
+$('person').onchange=$('mode').onchange=render;
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('main>section').forEach(s=>s.hidden=s.id!==b.dataset.view);document.querySelectorAll('nav button').forEach(x=>x.setAttribute('aria-current',x===b));if(b.dataset.view==='history')render();if(b.dataset.view==='homework')restorePage();if(b.dataset.view!=='study')try{$('frame').contentDocument.querySelectorAll('video,audio').forEach(v=>v.pause())}catch{}if(b.dataset.view!=='homework')$('audio').pause()});
+const pageKey=i=>'hw.'+encodeURIComponent(learner||'Guest')+'.'+i;
+for(let i=0;i<10;i++)$('page').add(option(i,(i<5?'Nominal':'Verbal')+' sentence '+(i%5+1)));
+let strokes=[],pointer=null;
+function readPage(i){try{return JSON.parse(get(pageKey(i)))||{text:'',strokes:[]}}catch{return {text:'',strokes:[]}}}
+function savePage(){put(pageKey($('page').value),JSON.stringify({text:$('draft').value,strokes}))}
+function draw(canvas,lines){const c=canvas.getContext('2d'),w=canvas.width,h=canvas.height;c.clearRect(0,0,w,h);c.strokeStyle='#164b40';c.lineWidth=3;c.lineJoin=c.lineCap='round';for(const line of lines){if(!line.length)continue;c.beginPath();c.moveTo(line[0][0]*w,line[0][1]*h);for(const [x,y] of line)c.lineTo(x*w,y*h);c.lineTo(line.at(-1)[0]*w+.1,line.at(-1)[1]*h);c.stroke()}}
+function restorePage(){const d=readPage($('page').value);pointer=null;strokes=d.strokes;$('draft').value=d.text;draw($('pad'),strokes)}
+$('page').onchange=restorePage;$('draft').oninput=savePage;
+const pad=$('pad');function point(e){const r=pad.getBoundingClientRect();return [(e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height]}
+pad.onpointerdown=e=>{if(pointer!==null)return;pointer=e.pointerId;pad.setPointerCapture(pointer);strokes.push([point(e)]);draw(pad,strokes)};
+pad.onpointermove=e=>{if(e.pointerId===pointer){strokes.at(-1).push(point(e));draw(pad,strokes)}};
+pad.onpointerup=pad.onpointercancel=pad.onlostpointercapture=e=>{if(pointer===e.pointerId){pointer=null;savePage()}};
+$('undo').onclick=()=>{strokes.pop();draw(pad,strokes);savePage()};
+$('print').onclick=()=>{const w=window.open('','_blank');if(!w){note('Allow the print window to open.');return}const d=w.document;d.title='Lesson 10 homework';d.body.append(elem('h1','Lesson 10 · '+(learner||'Guest')));for(let i=0;i<10;i++){const page=readPage(i),a=elem('article','');a.style.breakInside='avoid';a.append(elem('h3',$('page').options[i].text),elem('p',page.text));const c=elem('canvas','');c.width=1200;c.height=300;c.style.width='100%';draw(c,page.strokes);a.append(c);d.body.append(a)}w.focus();w.print()};
+function download(blob,name){const url=URL.createObjectURL(blob),a=elem('a','');a.href=url;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000)}
+$('alarm').onclick=()=>{const date=new Date($('when').value);if(!(date>Date.now())){note('Choose a future reminder time.');return}const stamp=d=>d.toISOString().replace(/[-:]/g,'').replace(/\.\d+Z/,'Z');const lines=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//ArabicBTY1//Homework//EN','BEGIN:VEVENT','UID:'+uid()+'@arabicbty1','DTSTAMP:'+stamp(new Date()),'DTSTART:'+stamp(date),'DTEND:'+stamp(new Date(+date+1800000)),'SUMMARY:Arabic homework - Lesson 10','DESCRIPTION:Write five nominal sentences and five verbal sentences.','BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:Time for Arabic homework','TRIGGER:PT0M','END:VALARM','END:VEVENT','END:VCALENDAR',''];download(new Blob([lines.join('\r\n')],{type:'text/calendar'}),'Arabic-homework.ics')};
+$('listen').onclick=async()=>{try{const a=$('audio');if(!a.getAttribute('src')){const s=await source(10),m=s.match(/id="ch06">([A-Za-z0-9+/=]+)</);if(!m)throw Error('Assignment audio unavailable');a.src='data:video/mp4;base64,'+m[1]}a.hidden=false;a.currentTime=34;a.ontimeupdate=()=>{if(a.currentTime>=75)a.pause()};await a.play()}catch(e){note(e.message)}};
+const b64=bytes=>{let s='';for(let i=0;i<bytes.length;i+=16384)s+=String.fromCharCode(...bytes.subarray(i,i+16384));return btoa(s)};
+const un64=s=>Uint8Array.from(atob(s),x=>x.charCodeAt(0));
+const classKey=()=>crypto.subtle.importKey('raw',un64(classCode),'AES-GCM',false,['encrypt','decrypt']);
+function member(){ $('membership').textContent=classCode?'This browser has joined a class. Refresh to load shared attempts.':'This browser is studying locally.' }
+function join(v){if(!/^[A-Za-z0-9+/]{43}=$/.test(v)||un64(v).length!==32)throw Error('Enter the complete invitation code.');classCode=v;put('class',v);remote=[];$('packet').hidden=true;$('packet').value='';$('code').value='';$('sync').textContent='';member();render()}
+$('join').onclick=()=>{try{join($('code').value.trim());refreshClass().catch(err=>note(err.message))}catch(e){note(e.message)}};
+$('create').onclick=()=>{if(classCode&&!confirm('Start another class on this browser? Keep a copy of your current class code first.'))return;join(b64(crypto.getRandomValues(new Uint8Array(32))));note('Class created. Copy the invitation code and share it privately.')};
+$('copyCode').onclick=async()=>{if(!classCode)return note('Create or join a class first.');try{await navigator.clipboard.writeText(classCode);note('Class code copied. Send it privately to your classmates.')}catch{prompt('Copy your private class code',classCode)}};
+const endpoint='https://api.github.com/repos/RakibAlMahdi/ArabicBTY1/issues/1/comments', marker='BTY1.';
+function valid(e){return e&&typeof e.id==='string'&&typeof e.name==='string'&&typeof e.ok==='boolean'&&Number.isFinite(e.time)&&files[e.lesson]&&['prompt','answer','model','group','q'].every(k=>typeof e[k]==='string')}
+async function refreshClass(){
+ if(!classCode)throw Error('Join your class first.');
+ const active=classCode,key=await classKey(),seen=new Map();let page=1;
+ while(true){const res=await fetch(endpoint+'?per_page=100&page='+page,{cache:'no-store'});if(!res.ok)throw Error('GitHub returned '+res.status+'. Your local records are available.');let rows=await res.json();for(const row of rows){const body=row.body.trim();if(!body.startsWith(marker))continue;try{const [,iv,data]=body.split('.');const bytes=await crypto.subtle.decrypt({name:'AES-GCM',iv:un64(iv)},key,un64(data));const batch=JSON.parse(new TextDecoder().decode(bytes));for(const e of batch.filter(valid))seen.set(e.id,e)}catch{}}if(rows.length<100)break;page++}
+ if(active!==classCode)return;remote=[...seen.values()];render();$('sync').textContent=remote.length+' shared attempts retrieved.'
+}
+$('refresh').onclick=()=>refreshClass().catch(e=>note(e.message));
+$('share').onclick=async()=>{try{if(!learner)throw Error('Set your study name before sharing.');await refreshClass();const known=new Set(remote.map(e=>e.id));let batch=[],size=0;for(const e of events().filter(e=>e.name===learner&&!known.has(e.id)).sort((a,b)=>a.time-b.time)){const len=new TextEncoder().encode(JSON.stringify(e)).length+1;if(size+len>42000)break;batch.push(e);size+=len}if(!batch.length){$('packet').hidden=true;return note('No new named attempts to share.')}const iv=crypto.getRandomValues(new Uint8Array(12));const data=await crypto.subtle.encrypt({name:'AES-GCM',iv},await classKey(),new TextEncoder().encode(JSON.stringify(batch)));const msg=marker+b64(iv)+'.'+b64(new Uint8Array(data));$('packet').hidden=false;$('packet').value=msg;$('packet').select();let copied=false;try{await navigator.clipboard.writeText(msg);copied=true}catch{}$('sync').textContent=(copied?'Copied ':'Select and copy the entry for ')+batch.length+' attempts. Open GitHub notebook, paste the entry and post your comment. Refresh here afterward.'}catch(e){note(e.message)}};
+$('pack').onclick=async()=>{const b=$('pack');if(!shell){note('You are using the complete offline HTML. Keep this file for future study.');return}b.disabled=true;try{const blocks=[];for(const i of Object.keys(files)){b.textContent='Packing lesson '+i+'…';const d=$('source'+i);if(d)continue;const s=await source(+i),gz=await new Response(new Blob([s]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer();blocks.push('<script type="application/octet-stream" id="source'+i+'">'+b64(new Uint8Array(gz))+'<\/script>')}download(new Blob([shell.replace('<!--COURSE_PAYLOAD-->',()=>blocks.join(''))],{type:'text/html'}),'Arabic-Study-Notebook.html')}catch(e){note('Download failed. '+e.message)}finally{b.disabled=false;b.textContent='Download all five lessons in one HTML'}};
+window.addEventListener('storage',render);member();document.querySelector('nav button').click();loadLesson();
+</script></body></html>
